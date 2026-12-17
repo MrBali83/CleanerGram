@@ -57,8 +57,9 @@ jobs:
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" | jq -r '.[0].id // empty')"
 
+          DESCRIPTION="CleanerGram is an independent social app focused on a cleaner, more user-friendly experience. This early-access Android build introduces account sign-in and the app interface, with profiles, photo and video sharing, stories, messaging and in-app ad filtering being developed for upcoming releases."
           PAYLOAD="$(jq -n --arg name "CleanerGram" --arg version "${VERSION}" \
-            --arg description "CleanerGram Android app" --arg file_path "${FILE_NAME}" \
+            --arg description "${DESCRIPTION}" --arg file_path "${FILE_NAME}" \
             --argjson size "${APK_SIZE}" \
             '{name:$name,version:$version,description:$description,file_path:$file_path,size:$size,category:"Productivity"}')"
 
