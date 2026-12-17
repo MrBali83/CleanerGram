@@ -28,3 +28,42 @@ jobs:
           name: CleanerGram-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Upload APK to Supabase Storage and publish store listing
+        if: github.event_name != 'pull_request'
+        env:
+          SUPABASE_URL: https://cncvzoekquuegkclkbtg.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          FILE_NAME="CleanerGram-0.2.0.apk"
+          APK_SIZE="$(stat -c%s "$APK")"
+          if [ -z "${SUPABASE_SERVICE_ROLE_KEY}" ]; then
+            echo "Missing SUPABASE_SERVICE_ROLE_KEY repository secret."
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "${SUPABASE_URL}/storage/v1/object/apks/${FILE_NAME}" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary "@${APK}"
+
+          curl --fail-with-body --silent --show-error \
+            -X POST "${SUPABASE_URL}/rest/v1/apps?on_conflict=name" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates,return=representation" \
+            --data-binary @- <<JSON
+          {
+            "name": "CleanerGram",
+            "version": "0.2.0",
+            "description": "CleanerGram Android app",
+            "file_path": "${FILE_NAME}",
+            "size": ${APK_SIZE},
+            "category": "Productivity"
+          }
+          JSON
