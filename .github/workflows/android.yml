@@ -51,19 +51,30 @@ jobs:
             -H "x-upsert: true" \
             --data-binary "@${APK}"
 
-          curl --fail-with-body --silent --show-error \
-            -X POST "${SUPABASE_URL}/rest/v1/apps?on_conflict=name" \
+          EXISTING_ID="$(curl --fail-with-body --silent --show-error \
+            "${SUPABASE_URL}/rest/v1/apps?select=id&name=eq.CleanerGram&limit=1" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Content-Type: application/json" \
-            -H "Prefer: resolution=merge-duplicates,return=representation" \
-            --data-binary @- <<JSON
-          {
-            "name": "CleanerGram",
-            "version": "0.2.0",
-            "description": "CleanerGram Android app",
-            "file_path": "${FILE_NAME}",
-            "size": ${APK_SIZE},
-            "category": "Productivity"
-          }
-          JSON
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" | jq -r '.[0].id // empty')"
+
+          PAYLOAD="$(jq -n --arg name "CleanerGram" --arg version "0.2.0" \
+            --arg description "CleanerGram Android app" --arg file_path "${FILE_NAME}" \
+            --argjson size "${APK_SIZE}" \
+            '{name:$name,version:$version,description:$description,file_path:$file_path,size:$size,category:"Productivity"}')"
+
+          if [ -n "${EXISTING_ID}" ]; then
+            curl --fail-with-body --silent --show-error \
+              -X PATCH "${SUPABASE_URL}/rest/v1/apps?id=eq.${EXISTING_ID}" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/json" \
+              -H "Prefer: return=representation" \
+              --data "${PAYLOAD}"
+          else
+            curl --fail-with-body --silent --show-error \
+              -X POST "${SUPABASE_URL}/rest/v1/apps" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/json" \
+              -H "Prefer: return=representation" \
+              --data "${PAYLOAD}"
+          fi
