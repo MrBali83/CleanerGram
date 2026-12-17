@@ -201,9 +201,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier, email: String, onSignO
     Column(modifier.fillMaxSize().padding(18.dp)) {
         Text("Settings", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(20.dp))
-        Text("Signed in as $email", color = Color.LightGray)
-        Spacer(Modifier.height(20.dp))
-        OutlinedButton(onClick = onSignOut) { Text("Log out") }
+        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Account", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(8.dp))
+                Text("Signed in as", color = Color.Gray, fontSize = 12.sp)
+                Text(email, color = Color.LightGray)
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(onClick = onSignOut) { Text("Log out") }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("About CleanerGram", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(8.dp))
+                Text("A cleaner social experience. CleanerGram is being built around user accounts, profiles, sharing and an ad-conscious feed.", color = Color.LightGray, fontSize = 14.sp)
+                Spacer(Modifier.height(14.dp))
+                HorizontalDivider(color = Color.DarkGray)
+                Spacer(Modifier.height(10.dp))
+                Text("Version", color = Color.Gray, fontSize = 12.sp)
+                Text(BuildConfig.VERSION_NAME, color = Color.White)
+                Spacer(Modifier.height(8.dp))
+                Text("Build number", color = Color.Gray, fontSize = 12.sp)
+                Text(BuildConfig.VERSION_CODE.toString(), color = Color.White)
+                Spacer(Modifier.height(8.dp))
+                Text("Application ID", color = Color.Gray, fontSize = 12.sp)
+                Text(BuildConfig.APPLICATION_ID, color = Color.LightGray, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Platform", color = Color.Gray, fontSize = 12.sp)
+                Text("Android", color = Color.LightGray)
+            }
+        }
     }
 }
 
