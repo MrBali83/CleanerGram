@@ -36,7 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          FILE_NAME="CleanerGram-0.2.0.apk"
+          VERSION="$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)"
+          FILE_NAME="CleanerGram-${VERSION}.apk"
           APK_SIZE="$(stat -c%s "$APK")"
           if [ -z "${SUPABASE_SERVICE_ROLE_KEY}" ]; then
             echo "Missing SUPABASE_SERVICE_ROLE_KEY repository secret."
@@ -56,7 +57,7 @@ jobs:
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" | jq -r '.[0].id // empty')"
 
-          PAYLOAD="$(jq -n --arg name "CleanerGram" --arg version "0.2.0" \
+          PAYLOAD="$(jq -n --arg name "CleanerGram" --arg version "${VERSION}" \
             --arg description "CleanerGram Android app" --arg file_path "${FILE_NAME}" \
             --argjson size "${APK_SIZE}" \
             '{name:$name,version:$version,description:$description,file_path:$file_path,size:$size,category:"Productivity"}')"
