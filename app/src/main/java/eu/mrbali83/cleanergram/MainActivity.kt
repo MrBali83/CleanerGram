@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,7 +43,10 @@ private fun CleanerGramApp() {
             topBar = {
                 TopAppBar(
                     title = { Text("CleanerGram", fontWeight = FontWeight.Bold) },
-                    actions = { IconButton(onClick = { page = "Messages" }) { Icon(Icons.Outlined.ChatBubbleOutline, "Messages") } },
+                    actions = {
+                        IconButton(onClick = { page = "Messages" }) { Icon(Icons.Outlined.ChatBubbleOutline, "Messages") }
+                        IconButton(onClick = { page = "Settings" }) { Icon(Icons.Outlined.Settings, "Settings") }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Ink, titleContentColor = Color.White, actionIconContentColor = Color.White)
                 )
             },
@@ -62,10 +66,33 @@ private fun CleanerGramApp() {
         ) { padding ->
             when (page) {
                 "Messages" -> MessagesScreen(Modifier.padding(padding))
+                "Settings" -> SettingsScreen(Modifier.padding(padding))
                 "Home" -> FeedScreen(Modifier.padding(padding))
                 else -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     Text("$page\nComing in the next build", color = Color.White, fontSize = 20.sp)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(modifier: Modifier = Modifier) {
+    var updateMessage by remember { mutableStateOf("Update checking will be enabled in a future release.") }
+    Column(modifier.fillMaxSize().padding(18.dp)) {
+        Text("Settings", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(20.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = SurfaceDark), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Text("App updates", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("CleanerGram 0.2.0", color = Color.LightGray)
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { updateMessage = "The update service will be connected when the app is published in the MrBali83.eu store." }) {
+                    Text("Check for updates")
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(updateMessage, color = Color.Gray, fontSize = 12.sp)
             }
         }
     }
